@@ -84,6 +84,28 @@
     });
 
     // ============================================================
+    // 骨を1つ生成してbonesに追加
+    // ============================================================
+    function spawnBone() {
+      if (gameState !== 'playing') return;
+      bones.push({
+        x:      Math.random() * (CANVAS_WIDTH - 30), // ランダムなX座標
+        y:      -30,                                  // 画面上部から出現
+        width:  30,
+        height: 30,
+        speed:  3                                     // 初期落下速度（後で動的化）
+      });
+    }
+
+    // ============================================================
+    // 骨の生成インターバルを（再）開始
+    // ============================================================
+    function startBoneSpawn() {
+      if (boneSpawnInterval) clearInterval(boneSpawnInterval);
+      boneSpawnInterval = setInterval(spawnBone, 1500); // 初期間隔1500ms（後で動的化）
+    }
+
+    // ============================================================
     // 更新処理（毎フレーム）
     // ============================================================
     function update() {
@@ -109,6 +131,13 @@
         player.vy       = 0;
         player.onGround = true;
       }
+
+      // 骨の更新（落下・地面到達で削除）
+      bones = bones.filter((bone) => {
+        bone.y += bone.speed;
+        if (bone.y > GROUND_Y) return false; // 地面到達 → 削除
+        return true;
+      });
     }
 
     // ============================================================
@@ -122,6 +151,12 @@
       // 地面（茶色の帯）
       ctx.fillStyle = '#8B4513';
       ctx.fillRect(0, GROUND_Y, CANVAS_WIDTH, CANVAS_HEIGHT - GROUND_Y);
+
+      // 骨（🦴）を描画
+      ctx.font = '30px serif';
+      bones.forEach((bone) => {
+        ctx.fillText('🦴', bone.x, bone.y + bone.height);
+      });
 
       // プレイヤー（🐕）を描画
       ctx.font = '40px serif';
@@ -138,6 +173,7 @@
     }
 
     // ゲームループ開始
+    startBoneSpawn(); // 骨の生成を開始
     gameLoop();
   </script>
 </body>
