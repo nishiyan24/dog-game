@@ -94,6 +94,26 @@
     }
 
     // ============================================================
+    // スコアに応じた落下速度を返す
+    // ============================================================
+    function getBoneSpeed() {
+      if (score < 5)  return 3;
+      if (score < 10) return 3.5;
+      if (score < 15) return 4;
+      return Math.min(4.5 + Math.floor((score - 15) / 5) * 0.5, 8);
+    }
+
+    // ============================================================
+    // スコアに応じた生成間隔（ms）を返す
+    // ============================================================
+    function getSpawnInterval() {
+      if (score < 5)  return 1500;
+      if (score < 10) return 1300;
+      if (score < 15) return 1100;
+      return 900;
+    }
+
+    // ============================================================
     // 骨を1つ生成してbonesに追加
     // ============================================================
     function spawnBone() {
@@ -103,8 +123,23 @@
         y:      -30,                                  // 画面上部から出現
         width:  30,
         height: 30,
-        speed:  3                                     // 初期落下速度（後で動的化）
+        speed:  getBoneSpeed()                        // スコアに応じた速度
       });
+    }
+
+    // ============================================================
+    // 1秒ごとにカウントダウン、0秒でゲームオーバー
+    // ============================================================
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          timeLeft  = 0;
+          gameState = 'gameover';
+          clearInterval(boneSpawnInterval);
+          clearInterval(timerInterval);
+        }
+      }, 1000);
     }
 
     // ============================================================
@@ -112,7 +147,7 @@
     // ============================================================
     function startBoneSpawn() {
       if (boneSpawnInterval) clearInterval(boneSpawnInterval);
-      boneSpawnInterval = setInterval(spawnBone, 1500); // 初期間隔1500ms（後で動的化）
+      boneSpawnInterval = setInterval(spawnBone, getSpawnInterval()); // スコア連動の間隔
     }
 
     // ============================================================
@@ -188,6 +223,10 @@
       ctx.textAlign  = 'left';
       ctx.fillText(`スコア: ${score}`, 10, 30);
 
+      // 残り時間（右上）
+      ctx.textAlign = 'right';
+      ctx.fillText(`残り: ${timeLeft}秒`, CANVAS_WIDTH - 10, 30);
+
       // textAlignをリセット
       ctx.textAlign = 'left';
     }
@@ -203,6 +242,7 @@
 
     // ゲームループ開始
     startBoneSpawn(); // 骨の生成を開始
+    startTimer();     // タイマーを開始
     gameLoop();
   </script>
 </body>
