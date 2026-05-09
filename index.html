@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>犬の骨集めゲーム</title>
+  <style>
+    /* ページ全体：黒背景・キャンバス中央配置 */
+    body {
+      margin: 0;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    canvas {
+      display: block;
+      border: 2px solid #444;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="480" height="400"></canvas>
+  <script>
+    // ============================================================
+    // 定数
+    // ============================================================
+    const CANVAS_WIDTH = 480;
+    const CANVAS_HEIGHT = 400;
+    const GROUND_Y = 340;      // 地面の上端Y座標
+    const GRAVITY = 0.5;       // 重力加速度（毎フレーム加算）
+    const PLAYER_SPEED = 5;    // 左右移動速度
+    const JUMP_FORCE = -12;    // ジャンプ初速（負 = 上方向）
+    const GAME_TIME = 60;      // 制限時間（秒）
+
+    // ============================================================
+    // Canvas 取得
+    // ============================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+  </script>
+</body>
+</html>
