@@ -223,7 +223,7 @@
         // プレイヤーと衝突 → 骨を取得
         if (checkCollision(player, bone)) {
           score++;
-          startBoneSpawn(); // 生成間隔を再設定（後でタスク7で難易度連動）
+          startBoneSpawn(); // スコアが増えたら生成間隔を再計算して更新
           return false;
         }
 
