@@ -84,6 +84,16 @@
     });
 
     // ============================================================
+    // 矩形衝突判定（aとbが重なっていればtrueを返す）
+    // ============================================================
+    function checkCollision(a, b) {
+      return a.x < b.x + b.width  &&
+             a.x + a.width  > b.x &&
+             a.y < b.y + b.height &&
+             a.y + a.height > b.y;
+    }
+
+    // ============================================================
     // 骨を1つ生成してbonesに追加
     // ============================================================
     function spawnBone() {
@@ -132,10 +142,20 @@
         player.onGround = true;
       }
 
-      // 骨の更新（落下・地面到達で削除）
+      // 骨の更新（落下・衝突判定・地面到達で削除）
       bones = bones.filter((bone) => {
         bone.y += bone.speed;
-        if (bone.y > GROUND_Y) return false; // 地面到達 → 削除
+
+        // プレイヤーと衝突 → 骨を取得
+        if (checkCollision(player, bone)) {
+          score++;
+          startBoneSpawn(); // 生成間隔を再設定（後でタスク7で難易度連動）
+          return false;
+        }
+
+        // 地面到達 → 削除
+        if (bone.y > GROUND_Y) return false;
+
         return true;
       });
     }
@@ -161,6 +181,15 @@
       // プレイヤー（🐕）を描画
       ctx.font = '40px serif';
       ctx.fillText('🐕', player.x, player.y + player.height);
+
+      // スコア表示（左上）
+      ctx.fillStyle  = '#fff';
+      ctx.font       = 'bold 18px sans-serif';
+      ctx.textAlign  = 'left';
+      ctx.fillText(`スコア: ${score}`, 10, 30);
+
+      // textAlignをリセット
+      ctx.textAlign = 'left';
     }
 
     // ============================================================
