@@ -72,7 +72,12 @@
     const keys = {};
     document.addEventListener('keydown', (e) => {
       keys[e.code] = true;
-      // スペースキーでジャンプ（後のタスクで有効化）
+      // スペースキーでジャンプ（地面上のときのみ）
+      if (e.code === 'Space' && player.onGround && gameState === 'playing') {
+        player.vy       = JUMP_FORCE;
+        player.onGround = false;
+        e.preventDefault(); // スペースキーによるページスクロールを防止
+      }
     });
     document.addEventListener('keyup', (e) => {
       keys[e.code] = false;
@@ -93,6 +98,17 @@
       // 壁の制限（画面外に出ない）
       if (player.x < 0) player.x = 0;
       if (player.x + player.width > CANVAS_WIDTH) player.x = CANVAS_WIDTH - player.width;
+
+      // 重力（毎フレーム下方向に加速）
+      player.vy += GRAVITY;
+      player.y  += player.vy;
+
+      // 地面との衝突（めり込み防止）
+      if (player.y + player.height >= GROUND_Y) {
+        player.y        = GROUND_Y - player.height;
+        player.vy       = 0;
+        player.onGround = true;
+      }
     }
 
     // ============================================================
