@@ -67,6 +67,35 @@
     let timerInterval = null;
 
     // ============================================================
+    // キー入力管理
+    // ============================================================
+    const keys = {};
+    document.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      // スペースキーでジャンプ（後のタスクで有効化）
+    });
+    document.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    // ============================================================
+    // 更新処理（毎フレーム）
+    // ============================================================
+    function update() {
+      if (gameState !== 'playing') return;
+
+      // 左右移動
+      player.vx = 0;
+      if (keys['ArrowLeft'])  player.vx = -PLAYER_SPEED;
+      if (keys['ArrowRight']) player.vx =  PLAYER_SPEED;
+      player.x += player.vx;
+
+      // 壁の制限（画面外に出ない）
+      if (player.x < 0) player.x = 0;
+      if (player.x + player.width > CANVAS_WIDTH) player.x = CANVAS_WIDTH - player.width;
+    }
+
+    // ============================================================
     // 描画処理（毎フレーム）
     // ============================================================
     function draw() {
@@ -77,12 +106,17 @@
       // 地面（茶色の帯）
       ctx.fillStyle = '#8B4513';
       ctx.fillRect(0, GROUND_Y, CANVAS_WIDTH, CANVAS_HEIGHT - GROUND_Y);
+
+      // プレイヤー（🐕）を描画
+      ctx.font = '40px serif';
+      ctx.fillText('🐕', player.x, player.y + player.height);
     }
 
     // ============================================================
     // ゲームループ（毎フレーム update → draw）
     // ============================================================
     function gameLoop() {
+      update();
       draw();
       requestAnimationFrame(gameLoop);
     }
